@@ -1,0 +1,10 @@
+{
+"name":"Class Point System",
+"short_name":"Point System",
+"start_url":"./index.html",
+"display":"standalone",
+"background_color":"#2b4cff",
+"theme_color":"#2b4cff",
+"icons":[
+{"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}

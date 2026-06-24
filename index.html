@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 Super Star Class 🌟</title>
+<link rel='manifest' href='manifest.json'>
+<meta name='theme-color' content='#2b4cff'>
+<link rel='apple-touch-icon' href='icon-192.png'>
+    <style>
+        :root {
+            --bg: #FFF9E6; 
+            --card: #ffffff;
+            --primary: #FF6B6B; 
+            --secondary: #4ECDC4; 
+            --accent: #FCE38A; 
+            --text: #444;
+            --icon-size: 100px;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'cursive';
+            background-color: var(--bg);
+            background-image: radial-gradient(#FFD93D 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header { text-align: center; margin-bottom: 30px; }
+        .title-container { display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; }
+        h1 { color: #FF6B6B; font-size: 3rem; margin: 0; }
+
+        .tabs { display: flex; gap: 12px; margin-bottom: 25px; justify-content: center; flex-wrap: wrap; }
+        .tab { padding: 10px 20px; background: white; cursor: pointer; border-radius: 50px; border: 3px solid #eee; font-weight: bold; transition: all 0.2s; }
+        .tab.active { background: var(--secondary); color: white; border-color: #38b2ac; transform: translateY(-3px); box-shadow: 0 4px 0 #38b2ac; }
+
+        .controls { display: flex; gap: 15px; margin-bottom: 30px; justify-content: center; align-items: center; flex-wrap: wrap; background: rgba(255,255,255,0.8); padding: 20px; border-radius: 30px; border: 4px dashed var(--primary); }
+        .control-group { display: flex; gap: 8px; align-items: center; }
+        .date-picker { padding: 10px; border-radius: 15px; border: 2px solid var(--secondary); font-family: inherit; font-weight: bold; }
+        
+        .student-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 25px; }
+        .student-card { background: var(--card); padding: 20px; border-radius: 25px; text-align: center; box-shadow: 0 8px 0px rgba(0,0,0,0.05); transition: all 0.2s; border: 3px solid #eee; position: relative; }
+        .student-card.selected { border: 4px solid var(--primary); background-color: #FFF0F0; transform: translateY(-5px); }
+
+        .student-icon {
+            font-size: calc(var(--icon-size) * 0.7); width: var(--icon-size); height: var(--icon-size);
+            display: flex; align-items: center; justify-content: center;
+            background: var(--accent); border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            margin: 0 auto 15px; cursor: pointer; user-select: none;
+        }
+
+        .student-name { font-weight: bold; font-size: 1.2rem; cursor: pointer; color: #333; text-decoration: underline dotted #ccc; margin-bottom: 5px; display: block; }
+        .student-name:hover { color: var(--primary); }
+
+        .total-badge { background: #FFE66D; color: #856404; padding: 5px 15px; border-radius: 20px; font-weight: bold; display: inline-block; margin: 10px 0; border: 2px solid #F7D71E; }
+        
+        .dot-container { display: flex; justify-content: center; gap: 5px; background: #f0f0f0; padding: 8px; border-radius: 15px; margin-top: 10px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; background: #ddd; border: 1px solid #ccc; }
+        .dot.earned { background: var(--secondary); border-color: #38b2ac; }
+
+        button { padding: 12px 25px; border: none; border-radius: 50px; cursor: pointer; font-family: inherit; font-weight: bold; transition: all 0.1s; box-shadow: 0 4px 0 rgba(0,0,0,0.1); }
+        button:active { transform: translateY(2px); box-shadow: none; }
+        .btn-main { background: var(--primary); color: white; }
+        .btn-alt { background: var(--secondary); color: white; }
+        .btn-danger { background: #ff4757; color: white; }
+        .btn-bonus { background: #FFD93D; color: #856404; font-size: 0.8rem; padding: 5px 10px; margin-top: 10px; border: 2px solid #F7D71E; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 30px; border-radius: 40px; max-width: 600px; width: 95%; max-height: 90vh; overflow-y: auto; border: 8px solid var(--accent); position: relative; }
+
+        .calendar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; background: #FFF9E6; padding: 10px; border-radius: 15px; }
+        .calendar-header { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; font-weight: bold; text-align: center; color: var(--primary); margin-bottom: 10px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #f0f0f0; cursor: pointer; font-size: 0.9rem; }
+        .cal-day.earned { background: var(--secondary); color: white; font-weight: bold; }
+        .cal-day.empty { background: transparent; cursor: default; }
+        .cal-day.today { border: 3px solid var(--primary); }
+
+        /* Gift section styles */
+        .gift-box { background: #f9f9f9; border: 3px dashed var(--secondary); padding: 15px; border-radius: 20px; margin-top: 20px; text-align: center; }
+        .gift-counter { font-size: 1.1rem; font-weight: bold; color: #2d3748; margin-bottom: 10px; }
+        .gift-input-group { display: flex; justify-content: center; gap: 10px; align-items: center; }
+        .gift-input { width: 70px; padding: 8px; border-radius: 10px; border: 2px solid #ccc; text-align: center; font-family: inherit; font-size: 1rem; }
+
+        .settings-btn { position: fixed; bottom: 30px; right: 30px; background: white; border: 3px solid var(--primary); border-radius: 50%; width: 70px; height: 70px; z-index: 100; display: flex; align-items: center; justify-content: center; font-size: 35px; }
+        textarea { width: 100%; border: 3px solid #eee; border-radius: 15px; padding: 12px; font-family: inherit; margin-bottom: 10px;}
+        .manage-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; background: #f9f9f9; padding: 8px; border-radius: 15px; }
+        .manage-item input { flex-grow: 1; border: 2px solid #eee; border-radius: 10px; padding: 5px 10px; font-family: inherit; }
+        .file-input-label { display: inline-block; padding: 12px 25px; background: #ae52d4; color: white; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.1); margin-top: 5px; text-align: center;}
+    </style>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js'));}</script>
+</head>
+<body>
+
+<header>
+    <div class="title-container"><h1 id="class-title" contenteditable="true" onblur="updateClassNameDirectly()">My Classroom</h1></div>
+</header>
+
+<div class="tabs" id="tab-container"></div>
+
+<div class="controls">
+    <div class="control-group">
+        <button class="btn-alt" onclick="selectAll()">✅ Select All</button>
+        <button class="btn-alt" onclick="deselectAll()">❌ Deselect All</button>
+    </div>
+    
+    <div class="control-group" style="background: #eee; padding: 5px 15px; border-radius: 50px;">
+        <label for="action-date" style="font-weight: bold; font-size: 0.9rem;">Target Date:</label>
+        <input type="date" id="action-date" class="date-picker">
+    </div>
+
+    <div class="control-group">
+        <button class="btn-main" onclick="addTokenToSelected()">⭐ Give Star!</button>
+        <button class="btn-danger" onclick="removeTokenFromSelected()">🗑️ Take Star</button>
+    </div>
+</div>
+
+<div class="student-grid" id="student-grid"></div>
+
+<button class="settings-btn" onclick="openSettings()">⚙️</button>
+
+<div id="settings-modal" class="modal">
+    <div class="modal-content">
+        <h2>🛠️ Teacher Settings</h2>
+        <div id="manage-students-list"></div>
+        <hr>
+        <textarea id="bulk-students" rows="3" placeholder="Add students (one per line)"></textarea>
+        <button class="btn-main" onclick="bulkAdd()">Add Group</button>
+        <hr>
+        <h3>💾 Data Backup (Excel/CSV)</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;">
+            <button class="btn-alt" style="background: #2ecc71;" onclick="exportToCSV()">📤 Export Data to Excel (CSV)</button>
+            <label class="file-input-label">
+                📥 Import Data from Excel (CSV)
+                <input type="file" id="import-file" accept=".csv" style="display:none;" onchange="importFromCSV(event)">
+            </label>
+        </div>
+        <hr>
+        <button class="btn-alt" onclick="createNewClass()">+ New Class</button>
+        <button class="btn-danger" onclick="deleteCurrentClass()">🗑️ Delete Class</button>
+        <button class="btn-alt" style="width:100%; margin-top:10px" onclick="toggleModal('settings-modal')">Close</button>
+    </div>
+</div>
+
+<div id="history-modal" class="modal">
+    <div class="modal-content">
+        <h2 id="history-name" style="color: var(--primary); text-align: center; margin-bottom: 5px;">Name</h2>
+        
+        <div class="calendar-nav">
+            <button class="btn-alt" style="padding: 5px 15px;" onclick="changeMonth(-1)">◀</button>
+            <span id="calendar-month-label" style="font-weight: bold; font-size: 1.1rem;">Month Year</span>
+            <button class="btn-alt" style="padding: 5px 15px;" onclick="changeMonth(1)">▶</button>
+        </div>
+
+        <div class="calendar-header"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div></div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+        
+        <div class="gift-box">
+            <div class="gift-counter" id="gift-counter">🎁 Total Gifts Redeemed: 0</div>
+            <div class="gift-input-group">
+                <label for="gift-cost" style="font-weight: bold;">Redeem Gift Cost:</label>
+                <input type="number" id="gift-cost" class="gift-input" value="10" min="1">
+                <button class="btn-main" style="padding: 8px 20px; background: #e67e22;" onclick="redeemGift()">Redeem Now</button>
+            </div>
+            <small style="display:block; margin-top:5px; color:#7f8c8d;">Deducts points directly from their star balance.</small>
+        </div>
+
+        <button class="btn-alt" style="margin-top:20px; width: 100%;" onclick="toggleModal('history-modal')">Close</button>
+    </div>
+</div>
+
+<script>
+    const moods = ['😊', '😉', '😎'];
+    let viewDate = new Date();
+    let activeStudentId = null;
+
+    let data = JSON.parse(localStorage.getItem('cartoonClassV8')) || {
+        currentTab: 0,
+        classes: [{ name: "Super Stars", students: [], iconSize: 100 }]
+    };
+    let selectedIds = new Set();
+
+    function getLocalDateString(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    // Set Default Target Date input value to local today
+    document.getElementById('action-date').value = getLocalDateString();
+
+    function saveData() { localStorage.setItem('cartoonClassV8', JSON.stringify(data)); render(); }
+
+    function getStudentTotalStars(student) {
+        if(!student.history) student.history = {};
+        if(!student.bonuses) student.bonuses = [];
+        if(!student.giftsDeducted) student.giftsDeducted = 0;
+        
+        const starsGained = Object.keys(student.history).length + student.bonuses.length;
+        return Math.max(0, starsGained - student.giftsDeducted);
+    }
+
+    function render() {
+        const currentClass = data.classes[data.currentTab];
+        document.getElementById('class-title').innerText = currentClass.name;
+
+        const tabContainer = document.getElementById('tab-container');
+        tabContainer.innerHTML = '';
+        data.classes.forEach((c, i) => {
+            const div = document.createElement('div');
+            div.className = `tab ${i === data.currentTab ? 'active' : ''}`;
+            div.innerText = c.name;
+            div.onclick = () => { data.currentTab = i; selectedIds.clear(); render(); };
+            tabContainer.appendChild(div);
+        });
+
+        const grid = document.getElementById('student-grid');
+        grid.innerHTML = '';
+        currentClass.students.forEach(s => {
+            if(!s.bonuses) s.bonuses = [];
+            if(!s.giftsDeducted) s.giftsDeducted = 0;
+            
+            const total = getStudentTotalStars(s);
+            const card = document.createElement('div');
+            card.className = `student-card ${selectedIds.has(s.id) ? 'selected' : ''}`;
+            
+            let dotsHtml = '';
+            let count = 0;
+            let lookback = 0;
+            while(count < 5 && lookback < 15) {
+                let d = new Date();
+                d.setDate(d.getDate() - lookback);
+                if(d.getDay() !== 0 && d.getDay() !== 6) {
+                    const dStr = getLocalDateString(d);
+                    dotsHtml = `<div class="dot ${s.history[dStr] ? 'earned' : ''}"></div>` + dotsHtml;
+                    count++;
+                }
+                lookback++;
+            }
+
+            card.innerHTML = `
+                <div class="student-icon" 
+                     onclick="toggleSelect('${s.id}')" 
+                     ondblclick="cycleMood('${s.id}', event)">
+                    ${s.avatar}
+                </div>
+                <span class="student-name" onclick="openHistory('${s.id}')">${s.name}</span>
+                <div><span class="total-badge">⭐ ${total}</span></div>
+                <div class="dot-container">${dotsHtml}</div>
+                <button class="btn-bonus" onclick="addBonus('${s.id}', event)">+1 Bonus</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function toggleSelect(id) {
+        if(selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id);
+        render();
+    }
+
+    function cycleMood(id, event) {
+        event.stopPropagation();
+        const s = data.classes[data.currentTab].students.find(x => x.id === id);
+        s.avatar = moods[(moods.indexOf(s.avatar)+1)%moods.length];
+        saveData();
+    }
+
+    // Fixed to read from the target date-picker field instead of always using today
+    function addTokenToSelected() {
+        const selectedDateStr = document.getElementById('action-date').value;
+        if(!selectedDateStr) return alert("Please select a valid date.");
+        
+        data.classes[data.currentTab].students.forEach(s => { 
+            if(selectedIds.has(s.id)) s.history[selectedDateStr] = true; 
+        });
+        saveData();
+    }
+
+    function addBonus(id, event) {
+        event.stopPropagation();
+        const s = data.classes[data.currentTab].students.find(x => x.id === id);
+        if(!s.bonuses) s.bonuses = [];
+        s.bonuses.push(getLocalDateString());
+        saveData();
+    }
+
+    // Fixed to read from the target date-picker field instead of always using today
+    function removeTokenFromSelected() {
+        if(selectedIds.size === 0) return;
+        const selectedDateStr = document.getElementById('action-date').value;
+        if(!selectedDateStr) return alert("Please select a valid date.");
+
+        if(confirm(`Remove star on date ${selectedDateStr} from selected students?`)) {
+            data.classes[data.currentTab].students.forEach(s => { 
+                if(selectedIds.has(s.id)) delete s.history[selectedDateStr]; 
+            });
+            saveData();
+        }
+    }
+
+    // --- CALENDAR LOGIC ---
+
+    function openHistory(studentId) {
+        activeStudentId = studentId;
+        viewDate = new Date(); 
+        showHistory();
+        toggleModal('history-modal');
+    }
+
+    function changeMonth(offset) {
+        viewDate.setMonth(viewDate.getMonth() + offset);
+        showHistory();
+    }
+
+    function showHistory() {
+        const student = data.classes[data.currentTab].students.find(s => s.id === activeStudentId);
+        document.getElementById('history-name').innerText = student.avatar + " " + student.name;
+        
+        // Show Gift Counts
+        if(!student.giftsCount) student.giftsCount = 0;
+        document.getElementById('gift-counter').innerText = `🎁 Total Gifts Redeemed: ${student.giftsCount} (Points Deducted: ${student.giftsDeducted || 0})`;
+
+        const monthLabel = viewDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+        document.getElementById('calendar-month-label').innerText = monthLabel;
+
+        const grid = document.getElementById('calendar-grid');
+        grid.innerHTML = '';
+
+        const year = viewDate.getFullYear();
+        const month = viewDate.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayStr = getLocalDateString();
+
+        const firstDayOfMonth = new Date(year, month, 1).getDay();
+        let leadingEmpty = 0;
+        if (firstDayOfMonth === 0) leadingEmpty = 0; 
+        else if (firstDayOfMonth > 0 && firstDayOfMonth < 6) leadingEmpty = firstDayOfMonth - 1;
+
+        for(let i=0; i < leadingEmpty; i++) {
+            grid.appendChild(Object.assign(document.createElement('div'), {className: 'cal-day empty'}));
+        }
+
+        for(let d=1; d <= daysInMonth; d++) {
+            const dateObj = new Date(year, month, d);
+            const dayOfWeek = dateObj.getDay();
+            if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+                const dateStr = getLocalDateString(dateObj);
+                const dayEl = document.createElement('div');
+                dayEl.className = `cal-day ${student.history[dateStr] ? 'earned' : ''} ${dateStr === todayStr ? 'today' : ''}`;
+                dayEl.innerText = d;
+                dayEl.onclick = () => {
+                    if(student.history[dateStr]) delete student.history[dateStr];
+                    else student.history[dateStr] = true;
+                    saveData(); showHistory();
+                };
+                grid.appendChild(dayEl);
+            }
+        }
+    }
+
+    // --- GIFT REDEMPTION SYSTEM ---
+    function redeemGift() {
+        const student = data.classes[data.currentTab].students.find(s => s.id === activeStudentId);
+        const cost = parseInt(document.getElementById('gift-cost').value) || 0;
+        const currentBalance = getStudentTotalStars(student);
+
+        if(cost <= 0) {
+            return alert("Please enter a valid amount of points.");
+        }
+        if(currentBalance < cost) {
+            return alert(`Insufficient Stars! ${student.name} only has ${currentBalance} stars, but the gift requires ${cost}.`);
+        }
+
+        if(confirm(`Redeem physical gift for ${student.name}? This will deduct ${cost} stars.`)) {
+            student.giftsCount = (student.giftsCount || 0) + 1;
+            student.giftsDeducted = (student.giftsDeducted || 0) + cost;
+            saveData();
+            showHistory();
+        }
+    }
+
+    // --- SETTINGS ---
+
+    function openSettings() {
+        const listDiv = document.getElementById('manage-students-list');
+        listDiv.innerHTML = '';
+        data.classes[data.currentTab].students.forEach(s => {
+            const item = document.createElement('div');
+            item.className = 'manage-item';
+            item.innerHTML = `
+                <span>${s.avatar}</span>
+                <input type="text" value="${s.name}" onchange="updateName('${s.id}', this.value)">
+                <button class="btn-danger" style="padding: 5px 10px;" onclick="removeStudent('${s.id}')">🗑️</button>
+            `;
+            listDiv.appendChild(item);
+        });
+        toggleModal('settings-modal');
+    }
+
+    function updateName(id, val) { const s = data.classes[data.currentTab].students.find(x => x.id === id); if(s) s.name = val; saveData(); }
+    function removeStudent(id) { data.classes[data.currentTab].students = data.classes[data.currentTab].students.filter(x => x.id !== id); saveData(); openSettings(); }
+    function selectAll() { data.classes[data.currentTab].students.forEach(s => selectedIds.add(s.id)); render(); }
+    function deselectAll() { selectedIds.clear(); render(); }
+    function bulkAdd() {
+        document.getElementById('bulk-students').value.split('\n').forEach(n => {
+            if(n.trim()) data.classes[data.currentTab].students.push({id: Date.now()+Math.random().toString(), name: n.trim(), avatar: moods[0], history: {}, bonuses: [], giftsCount: 0, giftsDeducted: 0});
+        });
+        document.getElementById('bulk-students').value = ''; saveData(); openSettings();
+    }
+    function toggleModal(id) { 
+        const m = document.getElementById(id); 
+        m.style.display = (m.style.display === 'flex') ? 'none' : 'flex'; 
+    }
+    function updateClassNameDirectly() { data.classes[data.currentTab].name = document.getElementById('class-title').innerText; saveData(); }
+    function createNewClass() { const n = prompt("Name:"); if(n) { data.classes.push({name: n, students: [], iconSize: 100}); data.currentTab = data.classes.length-1; saveData(); } }
+    function deleteCurrentClass() { if(confirm("Delete?")) { data.classes.splice(data.currentTab, 1); if(!data.classes.length) data.classes.push({name: "Class 1", students: [], iconSize: 100}); data.currentTab=0; saveData(); } }
+
+    // --- EXPORT & IMPORT (EXCEL CONVENIENT) ---
+    
+    function exportToCSV() {
+        const currentClass = data.classes[data.currentTab];
+        let csvContent = "data:text/csv;charset=utf-8,";
+        
+        // CSV Headers
+        csvContent += "Student ID,Avatar,Student Name,Bonus Total,Gifts Redeemed Count,Total Points Deducted,History Dates (Comma Separated)\r\n";
+        
+        currentClass.students.forEach(s => {
+            const historyDates = Object.keys(s.history).join(";"); // Using semicolon so columns don't break
+            const row = [
+                s.id,
+                s.avatar,
+                `"${s.name.replace(/"/g, '""')}"`, // escape quotes
+                s.bonuses ? s.bonuses.length : 0,
+                s.giftsCount || 0,
+                s.giftsDeducted || 0,
+                `"${historyDates}"`
+            ].join(",");
+            csvContent += row + "\r\n";
+        });
+        
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `${currentClass.name}_PointSystem_Backup.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function importFromCSV(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const text = e.target.result;
+            const lines = text.split(/\r?\n/);
+            if(lines.length <= 1) return alert("Invalid or Empty File.");
+            
+            let importedStudents = [];
+            
+            // Loop lines skipping title row
+            for(let i = 1; i < lines.length; i++) {
+                if(!lines[i].trim()) continue;
+                
+                // Regex to accurately handle commas wrapped inside double quotes
+                const matches = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(",");
+                if(matches.length < 3) continue;
+
+                const id = matches[0].replace(/["']/g, "");
+                const avatar = matches[1].replace(/["']/g, "");
+                const name = matches[2].replace(/["']/g, "");
+                const bonusCount = parseInt(matches[3]) || 0;
+                const giftsCount = parseInt(matches[4]) || 0;
+                const giftsDeducted = parseInt(matches[5]) || 0;
+                
+                // Build history map from semicolon breakdown
+                let history = {};
+                if (matches[6]) {
+                    const dates = matches[6].replace(/["']/g, "").split(";");
+                    dates.forEach(d => { if(d.trim()) history[d.trim()] = true; });
+                }
+
+                // Rebuild basic bonus placeholder array elements
+                let bonuses = [];
+                for(let b=0; b < bonusCount; b++) { bonuses.push(getLocalDateString()); }
+
+                importedStudents.push({
+                    id: id || (Date.now() + Math.random().toString()),
+                    avatar: avatar || '😊',
+                    name: name,
+                    history: history,
+                    bonuses: bonuses,
+                    giftsCount: giftsCount,
+                    giftsDeducted: giftsDeducted
+                });
+            }
+
+            if(importedStudents.length > 0) {
+                if(confirm(`Found ${importedStudents.length} students. Merge/Overwrite into current class active list?`)) {
+                    data.classes[data.currentTab].students = importedStudents;
+                    saveData();
+                    openSettings();
+                }
+            } else {
+                alert("Could not extract student records cleanly. Check CSV layout formatting.");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    render();
+</script>
+</body>
+</html>
